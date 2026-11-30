@@ -7,6 +7,7 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import { HEALTH_MILESTONES } from '../data/healthMilestones';
+import GoalCard from './GoalCard';
 
 const ICON_MAP = {
   Heart, Droplet, Sparkles, Utensils, Wind,
@@ -190,6 +191,9 @@ export default function Dashboard({ userData, onReset }) {
           accent="text-white"
         />
       </div>
+
+      {/* Карточка цели */}
+      <GoalCard savedRubles={saved} dailyCost={userData.dailyCost} />
 
       {/* SOS кнопка */}
       <button
