@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #080c10;
+  color: #e8edf2;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Safe area для iPhone */
+#root {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Кастомные чекбоксы и прокрутка */
+::-webkit-scrollbar { width: 0px; }
+
+/* Числа и таймер — всегда tabular */
+.tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Утилиты */
+.glass {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.glass-elevated {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+}
+
+/* Тонкая анимация пульса для SOS */
+@keyframes breathe-in {
+  0%   { transform: scale(0.75); opacity: 0.6; }
+  100% { transform: scale(1.0);  opacity: 1; }
+}
+@keyframes breathe-hold {
+  0%, 100% { transform: scale(1.0); opacity: 1; }
+}
+@keyframes breathe-out {
+  0%   { transform: scale(1.0);  opacity: 1; }
+  100% { transform: scale(0.7);  opacity: 0.5; }
+}
+
+.breathe-in   { animation: breathe-in   4s ease-in-out forwards; }
+.breathe-hold { animation: breathe-hold 7s ease-in-out forwards; }
+.breathe-out  { animation: breathe-out  8s ease-in-out forwards; }
