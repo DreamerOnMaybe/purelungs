@@ -27,6 +27,7 @@ function Field({ label, value, onChange, min, max, step, suffix }) {
       <div className="flex items-center gap-1.5">
         <input
           type="number"
+          inputMode="numeric"
           min={min}
           max={max}
           step={step || 1}
@@ -131,7 +132,7 @@ export default function Onboarding({ onComplete }) {
 
             {habitType === 'vape' && (
               <>
-                <Field label="Цена устройства / жидкости" value={vapePrice} onChange={setVapePrice} min={200} max={10000} step={50} suffix="₽" />
+                <Field label="Цена устройства / жидкости" value={vapePrice} onChange={setVapePrice} min={1} max={50000} step={1} suffix="₽" />
                 {divider}
                 <div className="space-y-2">
                   <span className="text-sm text-white/50">Хватает на (дней)</span>
@@ -146,7 +147,7 @@ export default function Onboarding({ onComplete }) {
 
             {habitType === 'sticks' && (
               <>
-                <Field label="Цена пачки стиков" value={stickPrice} onChange={setStickPrice} min={100} max={1000} step={10} suffix="₽" />
+                <Field label="Цена пачки стиков" value={stickPrice} onChange={setStickPrice} min={1} max={10000} step={1} suffix="₽" />
                 {divider}
                 <div className="space-y-2">
                   <span className="text-sm text-white/50">Стиков в день</span>
@@ -161,7 +162,7 @@ export default function Onboarding({ onComplete }) {
 
             {habitType === 'cigarettes' && (
               <>
-                <Field label="Цена пачки" value={cigPrice} onChange={setCigPrice} min={100} max={1000} step={10} suffix="₽" />
+                <Field label="Цена пачки" value={cigPrice} onChange={setCigPrice} min={1} max={10000} step={1} suffix="₽" />
                 {divider}
                 <div className="space-y-2">
                   <span className="text-sm text-white/50">Сигарет в день</span>
