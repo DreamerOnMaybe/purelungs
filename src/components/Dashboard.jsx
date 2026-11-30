@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { HEALTH_MILESTONES } from '../data/healthMilestones';
 import GoalCard from './GoalCard';
+import { SlipModal, SlipAnalytics, getStoredSlips, saveStoredSlips } from './SlipTracker';
 
 const ICON_MAP = {
   Heart, Droplet, Sparkles, Utensils, Wind,
@@ -39,11 +40,37 @@ function SectionTitle({ children }) {
   );
 }
 
-export default function Dashboard({ userData, onReset }) {
+export default function Dashboard({ userData, onReset, onUpdateUserData }) {
   const [elapsed, setElapsed]         = useState(0); // seconds
   const [showSos, setShowSos]         = useState(false);
   const [sosPhase, setSosPhase]       = useState('inhale');
   const [sosCount, setSosCount]       = useState(4);
+  const [slips, setSlips]             = useState(() => getStoredSlips());
+  const [showSlipModal, setShowSlipModal] = useState(false);
+
+  const handleRecordSlip = (newEntry) => {
+    setSlips((prev) => {
+      const updated = [newEntry, ...prev];
+      saveStoredSlips(updated);
+      return updated;
+    });
+  };
+
+  const handleDeleteSlip = (id) => {
+    setSlips((prev) => {
+      const updated = prev.filter(s => s.id !== id);
+      saveStoredSlips(updated);
+      return updated;
+    });
+  };
+
+  const handleRelapseReset = () => {
+    const nowIso = new Date().toISOString();
+    onUpdateUserData?.({
+      ...userData,
+      quitTimestamp: nowIso
+    });
+  };
 
   // Живой таймер
   useEffect(() => {
@@ -195,24 +222,45 @@ export default function Dashboard({ userData, onReset }) {
       {/* Карточка цели */}
       <GoalCard savedRubles={saved} dailyCost={userData.dailyCost} />
 
-      {/* SOS кнопка */}
-      <button
-        onClick={() => { setSosPhase('inhale'); setSosCount(4); setShowSos(true); }}
-        className="
-          w-full flex items-center gap-3 px-4 py-3.5
-          bg-white/[0.04] border border-white/8 hover:border-white/16
-          rounded-2xl transition-all group cursor-pointer text-left
-        "
-      >
-        <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shrink-0">
-          <AlertTriangle className="w-4 h-4 text-rose-400" strokeWidth={1.5} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">Тянет затянуться?</div>
-          <div className="text-[11px] text-white/30">Дыхательная техника 4-7-8 • ~1 мин</div>
-        </div>
-        <span className="text-[11px] font-medium text-rose-400 shrink-0">SOS</span>
-      </button>
+      {/* Кнопки действий: SOS и Была затяжка */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          onClick={() => { setSosPhase('inhale'); setSosCount(4); setShowSos(true); }}
+          className="
+            flex items-center gap-2.5 px-3.5 py-3
+            bg-white/[0.04] border border-white/8 hover:border-white/16
+            rounded-2xl transition-all group cursor-pointer text-left
+          "
+        >
+          <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-4 h-4 text-rose-400" strokeWidth={1.5} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-white/90 group-hover:text-white truncate">SOS Дыхание</div>
+            <div className="text-[10px] text-white/35 truncate">Снять тягу 4-7-8</div>
+          </div>
+        </button>
+
+        <button
+          onClick={() => setShowSlipModal(true)}
+          className="
+            flex items-center gap-2.5 px-3.5 py-3
+            bg-white/[0.04] border border-white/8 hover:border-white/16
+            rounded-2xl transition-all group cursor-pointer text-left
+          "
+        >
+          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+            <Flame className="w-4 h-4 text-amber-400" strokeWidth={1.5} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-white/90 group-hover:text-white truncate">Была затяжка</div>
+            <div className="text-[10px] text-white/35 truncate">Записать в дневник</div>
+          </div>
+        </button>
+      </div>
+
+      {/* Аналитика срывов */}
+      <SlipAnalytics slips={slips} onDeleteSlip={handleDeleteSlip} />
 
       {/* Таймлайн здоровья */}
       <SectionTitle>Восстановление организма</SectionTitle>
@@ -330,6 +378,14 @@ export default function Dashboard({ userData, onReset }) {
           </div>
         </div>
       )}
+
+      {/* Модалка записи затяжки / срыва */}
+      <SlipModal
+        isOpen={showSlipModal}
+        onClose={() => setShowSlipModal(false)}
+        onRecordSlip={handleRecordSlip}
+        onRelapseReset={handleRelapseReset}
+      />
     </div>
   );
 }

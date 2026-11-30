@@ -36,6 +36,15 @@ export default function App() {
     }
   };
 
+  const handleUpdateUserData = (updatedData) => {
+    setUserData(updatedData);
+    try {
+      localStorage.setItem('purelungs_user', JSON.stringify(updatedData));
+    } catch (e) {
+      console.error('Failed to update localStorage', e);
+    }
+  };
+
   const handleReset = () => {
     if (window.confirm('Сбросить текущие настройки и пройти опрос заново?')) {
       localStorage.removeItem('purelungs_user');
@@ -46,7 +55,7 @@ export default function App() {
   return (
     <main className="min-h-screen bg-slate-950 flex flex-col justify-start">
       {userData ? (
-        <Dashboard userData={userData} onReset={handleReset} />
+        <Dashboard userData={userData} onReset={handleReset} onUpdateUserData={handleUpdateUserData} />
       ) : (
         <Onboarding onComplete={handleCompleteOnboarding} />
       )}
