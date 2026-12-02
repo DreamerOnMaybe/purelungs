@@ -4,11 +4,17 @@ import {
   Heart, Droplet, Sparkles, Utensils,
   Smile, Activity, ShieldCheck, Zap,
   RotateCcw, CheckCircle, AlertTriangle,
-  TrendingDown,
 } from 'lucide-react';
 import { HEALTH_MILESTONES } from '../data/healthMilestones';
 import GoalCard from './GoalCard';
 import { SlipModal, SlipAnalytics, getStoredSlips, saveStoredSlips } from './SlipTracker';
+import {
+  pluralize,
+  getElapsedSeconds,
+  splitElapsedTime,
+  calculateMoneySaved,
+  getAvoidedStats,
+} from '../utils/stats';
 
 const ICON_MAP = {
   Heart, Droplet, Sparkles, Utensils, Wind,
@@ -40,8 +46,8 @@ function SectionTitle({ children }) {
   );
 }
 
-export default function Dashboard({ userData, onReset, onUpdateUserData }) {
-  const [elapsed, setElapsed]         = useState(0); // seconds
+export default function Dashboard({ userData, onReset, onFinishRelapse }) {
+  const [elapsed, setElapsed]         = useState(() => getElapsedSeconds(userData.quitTimestamp));
   const [showSos, setShowSos]         = useState(false);
   const [sosPhase, setSosPhase]       = useState('inhale');
   const [sosCount, setSosCount]       = useState(4);
@@ -64,19 +70,25 @@ export default function Dashboard({ userData, onReset, onUpdateUserData }) {
     });
   };
 
-  const handleRelapseReset = () => {
-    const nowIso = new Date().toISOString();
-    onUpdateUserData?.({
-      ...userData,
-      quitTimestamp: nowIso
+  const handleRelapseReset = (relapseEntry) => {
+    const currentElapsed = getElapsedSeconds(userData.quitTimestamp);
+    const currentSaved = calculateMoneySaved(currentElapsed, userData.dailyCost);
+    const currentAvoided = getAvoidedStats(currentElapsed, userData);
+    const updatedSlips = relapseEntry ? [relapseEntry, ...slips] : slips;
+
+    onFinishRelapse?.({
+      elapsedSeconds: currentElapsed,
+      moneySaved: currentSaved,
+      avoided: currentAvoided,
+      slips: updatedSlips,
+      finishedAt: new Date().toISOString(),
     });
   };
 
   // Живой таймер
   useEffect(() => {
     const update = () => {
-      const diff = Math.max(0, Math.floor((Date.now() - new Date(userData.quitTimestamp).getTime()) / 1000));
-      setElapsed(diff);
+      setElapsed(getElapsedSeconds(userData.quitTimestamp));
     };
     update();
     const id = setInterval(update, 1000);
@@ -101,39 +113,14 @@ export default function Dashboard({ userData, onReset, onUpdateUserData }) {
   }, [showSos, sosPhase]);
 
   // Временные единицы
-  const days    = Math.floor(elapsed / 86400);
-  const hours   = Math.floor((elapsed % 86400) / 3600);
-  const minutes = Math.floor((elapsed % 3600) / 60);
-  const seconds = elapsed % 60;
-  const pad     = (n) => String(n).padStart(2, '0');
+  const { days, hours, minutes, seconds } = splitElapsedTime(elapsed);
+  const pad = (n) => String(n).padStart(2, '0');
 
   // Деньги
-  const saved = ((elapsed / 86400) * (userData.dailyCost || 0)).toFixed(0);
+  const saved = calculateMoneySaved(elapsed, userData.dailyCost);
 
   // Пропущено / счётчик
-  const getAvoided = () => {
-    const daysFloat = elapsed / 86400;
-    if (userData.habitType === 'cigarettes') {
-      const n = Math.floor(daysFloat * userData.cigsPerDay);
-      return { value: n, unit: 'сиг.', sub: `~${(n / 20).toFixed(1)} пачки не выкурено` };
-    }
-    if (userData.habitType === 'sticks') {
-      const n = Math.floor(daysFloat * userData.sticksPerDay);
-      return { value: n, unit: 'стиков', sub: `~${(n / 20).toFixed(1)} пачки` };
-    }
-    // Вейп: устройства не куплены
-    const devices = Math.floor(daysFloat / userData.vapeDays);
-    return { value: devices, unit: `${units(devices, 'устройство', 'устройства', 'устройств')}`, sub: 'одноразок / картриджей' };
-  };
-
-  function units(n, one, few, many) {
-    const mod10 = n % 10, mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if ([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return few;
-    return many;
-  }
-
-  const avoided = getAvoided();
+  const avoided = getAvoidedStats(elapsed, userData);
   const elapsedMin = Math.floor(elapsed / 60);
 
   // Иконка привычки
@@ -182,7 +169,7 @@ export default function Dashboard({ userData, onReset, onUpdateUserData }) {
         <div className="mt-3 mb-1">
           <span className="text-6xl font-bold text-white tabular tracking-tight leading-none">{days}</span>
           <span className="text-lg text-white/30 ml-1.5">
-            {units(days, 'день', 'дня', 'дней')}
+            {pluralize(days, 'день', 'дня', 'дней')}
           </span>
         </div>
 

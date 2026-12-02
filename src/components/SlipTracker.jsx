@@ -49,6 +49,8 @@ export function SlipModal({ isOpen, onClose, onRecordSlip, onRelapseReset }) {
   if (!isOpen) return null;
 
   const handleSelectTrigger = (triggerLabel) => {
+    if (successNotice) return;
+
     const newEntry = {
       id: 'slip_' + Date.now(),
       timestamp: new Date().toISOString(),
@@ -56,12 +58,14 @@ export function SlipModal({ isOpen, onClose, onRecordSlip, onRelapseReset }) {
       trigger: triggerLabel,
     };
 
-    onRecordSlip(newEntry);
-
     if (slipType === 'relapse') {
-      onRelapseReset();
+      onRecordSlip(newEntry);
+      onClose();
+      onRelapseReset(newEntry);
+      return;
     }
 
+    onRecordSlip(newEntry);
     setSuccessNotice(true);
     setTimeout(() => {
       setSuccessNotice(false);
@@ -117,7 +121,7 @@ export function SlipModal({ isOpen, onClose, onRecordSlip, onRelapseReset }) {
               <RotateCcw className="w-3 h-3" />
               <span>Полный срыв</span>
             </div>
-            <div className="text-[10px] opacity-70 mt-0.5">Сбросить таймер на 0</div>
+            <div className="text-[10px] opacity-70 mt-0.5">Итоги и новый старт</div>
           </button>
         </div>
 
@@ -161,7 +165,7 @@ export function SlipModal({ isOpen, onClose, onRecordSlip, onRelapseReset }) {
 }
 
 // --- БЛОК АНАЛИТИКИ СРЫВОВ ---
-export function SlipAnalytics({ slips, onDeleteSlip }) {
+export function SlipAnalytics({ slips, onDeleteSlip, readOnly = false }) {
   const totalSlips = slips.length;
 
   // Подсчёт статистики по триггерам
@@ -305,14 +309,16 @@ export function SlipAnalytics({ slips, onDeleteSlip }) {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onDeleteSlip(slip.id)}
-                      title="Удалить запись"
-                      className="w-6 h-6 rounded-md flex items-center justify-center text-white/20 hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                    {!readOnly && onDeleteSlip && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteSlip(slip.id)}
+                        title="Удалить запись"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-white/20 hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
