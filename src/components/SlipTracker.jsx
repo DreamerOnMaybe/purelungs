@@ -1,17 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Zap, 
-  Coffee, 
-  Wine, 
-  Users, 
-  Moon, 
-  Utensils, 
-  Flame, 
-  RotateCcw, 
-  X, 
-  Trash2, 
-  BarChart2, 
-  AlertCircle,
+import React, { useState } from 'react';
+import {
+  Zap,
+  Coffee,
+  Wine,
+  Users,
+  Moon,
+  Utensils,
+  RotateCcw,
+  X,
+  Trash2,
+  BarChart2,
   CheckCircle2
 } from 'lucide-react';
 
@@ -164,8 +162,6 @@ export function SlipModal({ isOpen, onClose, onRecordSlip, onRelapseReset }) {
 
 // --- БЛОК АНАЛИТИКИ СРЫВОВ ---
 export function SlipAnalytics({ slips, onDeleteSlip }) {
-  const [showAll, setShowAll] = useState(false);
-
   const totalSlips = slips.length;
 
   // Подсчёт статистики по триггерам
@@ -233,10 +229,15 @@ export function SlipAnalytics({ slips, onDeleteSlip }) {
         <>
           {/* Визуальная статистика в процентах */}
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-wider text-white/25 font-medium">
-              Распределение триггеров:
-            </p>
-            <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-white/25 font-medium">
+              <span>Распределение триггеров:</span>
+              {sortedStats.length > 3 && (
+                <span className="text-[10px] normal-case tracking-normal text-white/30">
+                  топ-3 • скролл ({sortedStats.length})
+                </span>
+              )}
+            </div>
+            <div className={`space-y-1.5 ${sortedStats.length > 3 ? 'max-h-[96px] overflow-y-auto pr-1.5 thin-scroll' : ''}`}>
               {sortedStats.map((item) => {
                 const Icon = item.meta.icon;
                 return (
@@ -264,22 +265,18 @@ export function SlipAnalytics({ slips, onDeleteSlip }) {
           </div>
 
           {/* Журнал записей */}
-          <div className="space-y-2 pt-1 border-t border-white/6">
+          <div className="space-y-2 pt-2 border-t border-white/6">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-white/25 font-medium">
               <span>Журнал записей</span>
               {totalSlips > 3 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll(!showAll)}
-                  className="text-amber-400 hover:text-amber-300 transition-colors cursor-pointer capitalize"
-                >
-                  {showAll ? 'Свернуть' : `Показать все (${totalSlips})`}
-                </button>
+                <span className="text-[10px] normal-case tracking-normal text-white/30">
+                  всего {totalSlips} • скролл
+                </span>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              {(showAll ? slips : slips.slice(0, 3)).map((slip) => {
+            <div className={`space-y-1.5 ${totalSlips > 3 ? 'max-h-[176px] overflow-y-auto pr-1.5 thin-scroll' : ''}`}>
+              {slips.map((slip) => {
                 const isRelapse = slip.type === 'relapse';
                 const triggerMeta = TRIGGERS.find(t => t.label === slip.trigger) || TRIGGERS[0];
                 const Icon = triggerMeta.icon;
